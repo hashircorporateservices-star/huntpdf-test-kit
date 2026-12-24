@@ -58,3 +58,5 @@ linux:
   artifactName: HuntPDF-${version}-Linux-${arch}.${ext}
   mimeTypes: [application/pdf]
   syncDesktopName: true
+# Company installs always go to Applications, never over another copy found on the disk
+pkg: { isRelocatable: false }
