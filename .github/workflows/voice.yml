@@ -15,3 +15,6 @@ jobs:
       - run: npx electron-builder ${{ matrix.pack }}
       - run: APP="$PWD/${{ matrix.app }}" node test/voice-smoke.mjs
         timeout-minutes: 8
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.os }}", path: shots, retention-days: 5 }
