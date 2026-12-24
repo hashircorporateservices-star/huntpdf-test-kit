@@ -4,7 +4,7 @@ permissions: { contents: read }
 defaults: { run: { working-directory: mobile } }
 jobs:
   android:
-    strategy: { fail-fast: false, matrix: { test: [phone, tablet, store-build, self-update] } }
+    strategy: { fail-fast: false, matrix: { test: [phone, self-update, self-update-2, self-update-3] } }
     name: android (${{ matrix.test }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -19,19 +19,19 @@ jobs:
           mkdir -p shots samples && python3 tests/make_samples.py samples
           case ${{ matrix.test }} in
             store-build) bash repack.sh app/HuntPDF-test.apk dist out/app.apk ;;
-            self-update) node tests/live_fixture.mjs dist && bash repack.sh app/app-debug.apk dist out/app.apk ;;
+            self-update*) node tests/live_fixture.mjs dist && bash repack.sh app/app-debug.apk dist out/app.apk ;;
             *) bash repack.sh app/app-debug.apk dist out/app.apk ;;
           esac
       - name: Test on a real Android system
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH" ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --licenses > /dev/null || true; IMG="system-images;android-35;google_apis;x86_64"; (yes || true) | sdkmanager "$IMG" emulator platform-tools > /dev/null
-          D=pixel_7; case ${{ matrix.test }} in tablet|self-update) D=pixel_tablet ;; esac
+          D=pixel_7; case ${{ matrix.test }} in tablet|self-update*) D=pixel_tablet ;; esac
           echo no | avdmanager -s create avd -n t -k "$IMG" -d $D; echo "disk.dataPartition.size=3G" >> "$ANDROID_AVD_HOME/t.avd/config.ini"
           (emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > emu.log 2>&1 &)
           timeout 180 adb wait-for-device || { tail -30 emu.log; exit 1; }; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'; sleep 15
           case ${{ matrix.test }} in
-            self-update) timeout 900 node tests/live_test.mjs out/app.apk ;;
+            self-update*) timeout 900 node tests/live_test.mjs out/app.apk ;;
             store-build) adb install out/app.apk; timeout 600 node tests/release_test.mjs ;;
             *) adb install out/app.apk; timeout 1500 node tests/android_test.mjs ${{ matrix.test }} ;;
           esac
