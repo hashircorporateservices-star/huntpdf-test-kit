@@ -13,6 +13,10 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npx electron-builder ${{ matrix.pack }}
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          foreach($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone','HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'){ New-Item $k -Force | Out-Null; Set-ItemProperty $k Value Allow }
       - run: APP="$PWD/${{ matrix.app }}" node test/voice-smoke.mjs
         timeout-minutes: 8
       - if: always()
