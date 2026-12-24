@@ -4,7 +4,7 @@ permissions: { contents: read }
 defaults: { run: { working-directory: mobile } }
 jobs:
   android:
-    strategy: { fail-fast: false, matrix: { test: [reader-1.4.1, reader-fix] } }
+    strategy: { fail-fast: false, matrix: { test: [reader-fix, phone, tablet, store-build, self-update] } }
     name: android (${{ matrix.test }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -18,11 +18,10 @@ jobs:
           pip install -q reportlab pillow; npm i --no-save --silent playwright @playwright/test; sudo apt-get install -y -qq qpdf poppler-utils > /dev/null
           mkdir -p shots samples && python3 tests/make_samples.py samples
           case ${{ matrix.test }} in
-            reader-1.4.1) bash repack.sh app/app-debug.apk dist out/app.apk ;;
-            reader-fix) bash repack.sh app/app-debug.apk dist-fix out/app.apk ;;
-            store-build) bash repack.sh app/HuntPDF-test.apk dist-fix out/app.apk ;;
-            self-update*) node tests/live_fixture.mjs dist-fix && bash repack.sh app/app-debug.apk dist-fix out/app.apk ;;
-            *) bash repack.sh app/app-debug.apk dist-fix out/app.apk ;;
+            reader-fix) bash repack.sh app/app-debug.apk dist out/app.apk ;;
+            store-build) bash repack.sh app/HuntPDF-test.apk dist out/app.apk ;;
+            self-update*) node tests/live_fixture.mjs dist && bash repack.sh app/app-debug.apk dist out/app.apk ;;
+            *) bash repack.sh app/app-debug.apk dist out/app.apk ;;
           esac
       - name: Test on a real Android system
         run: |
