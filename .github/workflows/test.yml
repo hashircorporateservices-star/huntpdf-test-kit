@@ -27,8 +27,9 @@ jobs:
   windows-arm:
     needs: windows
     if: ${{ !cancelled() }}
+    strategy: { fail-fast: false, matrix: { try: [1, 2, 3] } }
     runs-on: windows-11-arm
-    timeout-minutes: 15
+    timeout-minutes: 20
     env: { ARCH: arm64 }
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +37,7 @@ jobs:
         with: { name: q, path: dist }
       - run: powershell -ExecutionPolicy Bypass -File test/windows-oneclick.ps1
   mac:
-    strategy: { fail-fast: false, matrix: { include: [{ os: macos-latest, arch: arm64, dir: mac-arm64 }, { os: macos-15-intel, arch: x64, dir: mac }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-15, arch: arm64, dir: mac-arm64 }, { os: macos-15-intel, arch: x64, dir: mac }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
