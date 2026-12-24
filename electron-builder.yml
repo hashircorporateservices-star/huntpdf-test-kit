@@ -46,6 +46,7 @@ mac:
   entitlements: installer/mac.entitlements
   entitlementsInherit: installer/mac.entitlements
   minimumSystemVersion: '13.0'
+  extendInfo: { NSMicrophoneUsageDescription: 'HuntPDF listens only while you speak a command. Your voice stays on this computer.' }
   fileAssociations: [{ ext: pdf, name: PDF Document, role: Viewer, rank: Alternate }]
 dmg: { title: HuntPDF }
  

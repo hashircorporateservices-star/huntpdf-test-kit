@@ -1,0 +1,1 @@
+registerProcessor("mic",class extends AudioWorkletProcessor{constructor(){super(),this.b=new Float32Array(1600),this.n=0}process([[s]]){if(s)for(let t of s)this.b[this.n++]=t,this.n===1600&&(this.port.postMessage(this.b.slice()),this.n=0);return!0}});
