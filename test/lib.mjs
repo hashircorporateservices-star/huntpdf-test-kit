@@ -1,7 +1,8 @@
+import os from 'node:os';
 import { _electron } from 'playwright-core';
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync, spawnSync } from 'node:child_process';
 export const FX = process.env.FX || '/tmp/fx', OUT = process.env.OUT || '/tmp/out';
-export async function start({ args = [], profile = '/tmp/prof-' + Math.random().toString(36).slice(2), size, tabs } = {}) {
+export async function start({ args = [], profile = path.join(process.platform === 'win32' ? os.tmpdir() : '/tmp', 'prof-') + Math.random().toString(36).slice(2), size, tabs } = {}) {
   const bin = process.env.APP; // set to test the packaged app
   const app = await _electron.launch({ colorScheme: null, executablePath: bin || undefined, args: [...(bin ? [] : ['.']), '--no-sandbox', ...args], env: { ...process.env, HUNTPDF_TEST_PROFILE: profile } });
   const page = await app.firstWindow(); const errors = [];

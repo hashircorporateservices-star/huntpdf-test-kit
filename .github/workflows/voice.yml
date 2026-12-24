@@ -1,0 +1,17 @@
+name: Voice check
+on: { push: { branches: [voice] } }
+permissions: { contents: read }
+jobs:
+  voice:
+    strategy: { fail-fast: false, matrix: { include: [{ os: windows-latest, pack: '--win dir --x64', app: 'dist/win-unpacked/HuntPDF.exe' }, { os: windows-11-arm, pack: '--win dir --arm64', app: 'dist/win-arm64-unpacked/HuntPDF.exe' }, { os: macos-15-intel, pack: '--mac dir --x64', app: 'dist/mac/HuntPDF.app/Contents/MacOS/HuntPDF' }, { os: macos-15, pack: '--mac dir --arm64', app: 'dist/mac-arm64/HuntPDF.app/Contents/MacOS/HuntPDF' }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder ${{ matrix.pack }}
+      - run: APP="$PWD/${{ matrix.app }}" node test/voice-smoke.mjs
+        timeout-minutes: 8
