@@ -4,7 +4,7 @@ permissions: { contents: read }
 defaults: { run: { working-directory: mobile } }
 jobs:
   android:
-    strategy: { fail-fast: false, matrix: { test: [phone, self-update, self-update-2, self-update-3] } }
+    strategy: { fail-fast: false, matrix: { test: [reader-1.4.1, reader-fix, phone, tablet, store-build, self-update] } }
     name: android (${{ matrix.test }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -18,9 +18,11 @@ jobs:
           pip install -q reportlab pillow; npm i --no-save --silent playwright @playwright/test; sudo apt-get install -y -qq qpdf poppler-utils > /dev/null
           mkdir -p shots samples && python3 tests/make_samples.py samples
           case ${{ matrix.test }} in
-            store-build) bash repack.sh app/HuntPDF-test.apk dist out/app.apk ;;
-            self-update*) node tests/live_fixture.mjs dist && bash repack.sh app/app-debug.apk dist out/app.apk ;;
-            *) bash repack.sh app/app-debug.apk dist out/app.apk ;;
+            reader-1.4.1) bash repack.sh app/app-debug.apk dist out/app.apk ;;
+            reader-fix) bash repack.sh app/app-debug.apk dist-fix out/app.apk ;;
+            store-build) bash repack.sh app/HuntPDF-test.apk dist-fix out/app.apk ;;
+            self-update*) node tests/live_fixture.mjs dist-fix && bash repack.sh app/app-debug.apk dist-fix out/app.apk ;;
+            *) bash repack.sh app/app-debug.apk dist-fix out/app.apk ;;
           esac
       - name: Test on a real Android system
         run: |
@@ -32,6 +34,7 @@ jobs:
           timeout 180 adb wait-for-device || { tail -30 emu.log; exit 1; }; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'; sleep 15
           case ${{ matrix.test }} in
             self-update*) timeout 900 node tests/live_test.mjs out/app.apk ;;
+            reader-*) adb install out/app.apk; ls samples; timeout 400 node tests/reader_a11y.mjs "samples/alpha small.pdf" ;;
             store-build) adb install out/app.apk; timeout 600 node tests/release_test.mjs ;;
             *) adb install out/app.apk; timeout 1500 node tests/android_test.mjs ${{ matrix.test }} ;;
           esac
