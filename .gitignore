@@ -1,3 +1,8 @@
 node_modules
 dist
+!mobile/dist
 shots
+mobile/out
+mobile/samples
+*.keystore
+*.pem
