@@ -1,0 +1,60 @@
+appId: com.huntpdf.desktop
+productName: HuntPDF
+copyright: Copyright © 2026 HuntPDF
+directories: { output: dist, buildResources: assets }
+extraFiles: [{ from: build/THIRD-PARTY-NOTICES.txt, to: THIRD-PARTY-NOTICES.txt }]
+files: [build/**, '!build/THIRD-PARTY-NOTICES.txt', '!build/notices.json', package.json, '!node_modules/**']
+asar: true
+compression: normal
+electronLanguages: [en, en-US, en-GB, ar, bn, cs, de, es, es-419, fa, fil, fr, hi, id, it, ja, ko, ms, nl, pl, pt-BR, pt-PT, ru, sv, th, tr, ur, vi, zh-CN, zh-TW, es_419, pt_BR, pt_PT, zh_CN, zh_TW]
+publish: null
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: false
+  resetAdHocDarwinSignature: true
+win:
+  icon: assets/icon.ico
+  target: [{ target: nsis, arch: [x64, arm64] }, { target: msi, arch: [x64] }, { target: appx, arch: [x64, arm64] }]
+  artifactName: HuntPDF-${version}-Windows-${arch}.${ext}
+nsis: { oneClick: true, perMachine: false, include: installer/windows.nsh, deleteAppDataOnUninstall: false, createDesktopShortcut: true, shortcutName: HuntPDF, buildUniversalInstaller: false, differentialPackage: false }
+# Business installer, for all users of a computer:  msiexec /i HuntPDF-<version>-Windows-x64.msi /qn
+msi: { oneClick: true, perMachine: true, runAfterFinish: false, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: HuntPDF, upgradeCode: 3B9E3C0E-58C5-4B1E-9B8F-6E1C0F6E2D47 }
+msiProjectCreated: installer/msi.cjs
+# Microsoft Store. The three values from Partner Center > Product identity replace these before the first upload; the Store signs it.
+appx:
+  identityName: HuntPDF.HuntPDF
+  publisher: CN=HuntPDF-TEST
+  publisherDisplayName: HuntPDF
+  applicationId: HuntPDF
+  displayName: HuntPDF
+  backgroundColor: transparent
+  minVersion: 10.0.17763.0
+  maxVersionTested: 10.0.26100.0
+  customExtensionsPath: installer/store-extensions.xml
+  artifactName: HuntPDF-${version}-Store-${arch}.${ext}
+  languages: [en-US, ar, bn, cs, de, es, es-419, es-MX, fa, fil, fr, hi, id, it, ja, ko, ms, nl, pl, pt-BR, pt-PT, ru, sv, th, tr, ur, vi, zh-Hans, zh-Hant]
+mac:
+  icon: assets/icon-mac.png
+  category: public.app-category.productivity
+  target: [{ target: zip, arch: [x64, arm64] }]
+  artifactName: HuntPDF-${version}-Mac-${arch}.${ext}
+  hardenedRuntime: true
+  entitlements: installer/mac.entitlements
+  entitlementsInherit: installer/mac.entitlements
+  minimumSystemVersion: '13.0'
+  fileAssociations: [{ ext: pdf, name: PDF Document, role: Viewer, rank: Alternate }]
+dmg: { title: HuntPDF }
+ 
+linux:
+  icon: assets/icon.png
+  category: Office
+  maintainer: HuntPDF <get@huntpdf.com>
+  synopsis: PDF reader and offline PDF tools
+  target: [{ target: AppImage, arch: [x64, arm64] }, { target: deb, arch: [x64, arm64] }, { target: rpm, arch: [x64] }]
+  artifactName: HuntPDF-${version}-Linux-${arch}.${ext}
+  mimeTypes: [application/pdf]
+  syncDesktopName: true

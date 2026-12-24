@@ -1,0 +1,49 @@
+name: Test installers
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --win
+      - uses: actions/upload-artifact@v4
+        with: { name: q, path: 'dist/HuntPDF-*.exe', retention-days: 5, compression-level: 0 }
+      - run: powershell -ExecutionPolicy Bypass -File test/windows.ps1
+      - if: ${{ !cancelled() }}
+        run: powershell -ExecutionPolicy Bypass -File test/windows-update.ps1
+      - if: ${{ !cancelled() }}
+        run: powershell -ExecutionPolicy Bypass -File test/windows-oneclick.ps1
+      - if: ${{ !cancelled() }}
+        run: powershell -ExecutionPolicy Bypass -File test/windows-uninstall.ps1
+      - if: ${{ !cancelled() }}
+        run: powershell -ExecutionPolicy Bypass -File test/windows-business.ps1
+      - if: ${{ !cancelled() }}
+        run: powershell -ExecutionPolicy Bypass -File test/windows-store.ps1
+  windows-arm:
+    needs: windows
+    if: ${{ !cancelled() }}
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    env: { ARCH: arm64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: q, path: dist }
+      - run: powershell -ExecutionPolicy Bypass -File test/windows-oneclick.ps1
+  mac:
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-latest, arch: arm64, dir: mac-arm64 }, { os: macos-15-intel, arch: x64, dir: mac }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --mac dmg pkg --${{ matrix.arch }}
+      - run: APP="$PWD/dist/${{ matrix.dir }}/HuntPDF.app/Contents/MacOS/HuntPDF" node test/smoke.mjs
+      - run: sudo installer -pkg dist/HuntPDF-*-Mac-${{ matrix.arch }}.pkg -target / && APP=/Applications/HuntPDF.app/Contents/MacOS/HuntPDF node test/smoke.mjs

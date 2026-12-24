@@ -1,0 +1,22 @@
+{
+  "name": "huntpdf-desktop",
+  "productName": "HuntPDF",
+  "version": "1.5.0",
+  "description": "Offline PDF reader and PDF tools for Windows, Mac and Linux.",
+  "homepage": "https://huntpdf.com",
+  "author": {
+    "name": "HuntPDF",
+    "email": "get@huntpdf.com"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "build/main.js",
+  "scripts": {},
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1",
+    "pdf-lib": "1.17.1"
+  },
+  "desktopName": "huntpdf-desktop.desktop"
+}

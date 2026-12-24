@@ -1,0 +1,3 @@
+  <uap:Extension Category="windows.fileTypeAssociation">
+    <uap:FileTypeAssociation Name="pdf"><uap:DisplayName>PDF Document</uap:DisplayName><uap:SupportedFileTypes><uap:FileType>.pdf</uap:FileType></uap:SupportedFileTypes></uap:FileTypeAssociation>
+  </uap:Extension>
