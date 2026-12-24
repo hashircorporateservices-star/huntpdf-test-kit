@@ -1,5 +1,5 @@
 name: Voice check
-on: { push: { branches: [voice] } }
+on: { push: { branches: [voice, main] } }
 permissions: { contents: read }
 jobs:
   voice:
