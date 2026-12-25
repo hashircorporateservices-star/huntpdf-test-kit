@@ -16,6 +16,27 @@
   !insertmacro hpVerb ${EXT} 2 small "Compress image" compressImage
   !insertmacro hpVerb ${EXT} 3 size "Resize image" resizeImage
 !macroend
+; Opening the downloaded file again, with this version (or a newer one) already installed, just opens HuntPDF.
+; Updates and silent installs (/S) always install. To repair: uninstall HuntPDF, then open the file again.
+!include "WordFunc.nsh"
+!macro customInit
+  ${ifNot} ${Silent}
+  ${andIfNot} ${isUpdated}
+    ReadRegStr $R0 HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
+    ReadRegStr $R1 HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayVersion
+    ${if} $R0 != ""
+    ${andIf} $R1 != ""
+    ${andIf} ${FileExists} "$R0\${APP_EXECUTABLE_FILENAME}"
+    ${andIf} ${FileExists} "$R0\resources\app.asar"
+      ${VersionCompare} "$R1" "${VERSION}" $R2
+      ${if} $R2 != "2"
+        Exec '"$R0\${APP_EXECUTABLE_FILENAME}"'
+        SetErrorLevel 0
+        Quit
+      ${endIf}
+    ${endIf}
+  ${endIf}
+!macroend
 !macro customInstall
   WriteRegStr SHCTX "Software\Classes\HuntPDF.Document" "" "PDF Document"
   WriteRegStr SHCTX "Software\Classes\HuntPDF.Document\DefaultIcon" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME},0"

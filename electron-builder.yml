@@ -20,7 +20,7 @@ win:
   icon: assets/icon.ico
   target: [{ target: nsis, arch: [x64, arm64] }, { target: msi, arch: [x64] }, { target: appx, arch: [x64, arm64] }]
   artifactName: HuntPDF-${version}-Windows-${arch}.${ext}
-nsis: { oneClick: true, perMachine: false, include: installer/windows.nsh, deleteAppDataOnUninstall: false, createDesktopShortcut: true, shortcutName: HuntPDF, buildUniversalInstaller: false, differentialPackage: false }
+nsis: { oneClick: true, perMachine: false, include: installer/windows.nsh, installerIcon: assets/setup.ico, deleteAppDataOnUninstall: false, createDesktopShortcut: true, shortcutName: HuntPDF, buildUniversalInstaller: false, differentialPackage: false }
 # Business installer, for all users of a computer:  msiexec /i HuntPDF-<version>-Windows-x64.msi /qn
 msi: { oneClick: true, perMachine: true, runAfterFinish: false, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: HuntPDF, upgradeCode: 3B9E3C0E-58C5-4B1E-9B8F-6E1C0F6E2D47 }
 msiProjectCreated: installer/msi.cjs
