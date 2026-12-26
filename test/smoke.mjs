@@ -18,6 +18,7 @@ try {
   r = await use('pdfToImages', 'PDF to JPG or PNG', ['a.pdf']); ok('PDF to images', fs.readdirSync(F('a-images')).length === 5, r.t);
   r = await use('protect', 'Protect PDF', ['a.pdf'], async () => { await p.fill('.pane:not([inert]) [data-o=password]', 'x1'); await p.fill('.pane:not([inert]) [data-o=confirm]', 'x1'); }); ok('protect', fs.readFileSync(r.f[0], 'latin1').includes('/AESV3'), r.t);
   await p.click('.rail-b >> nth=-1'); await sleep(300); ok('update section', (await p.locator('.upd').count()) === (process.env.EXPECT_MANAGED ? 0 : 1));
-  await p.click('.rail-b >> nth=0'); await sleep(500); await shot('home'); ok('no errors', !errs.length, errs.join());
+  await p.click('.rail-b.quick'); await p.fill('.pal-q', 'split'); await p.keyboard.press('Enter'); await sleep(400); ok('quick search: split + Enter', (await p.innerText('.pane:not([inert]) h1')) === 'Split PDF'); ok('no microphone button', !(await p.locator('.mic, [title="Speak a command"]').count()));
+  await p.click('.rail-b >> nth=0'); await sleep(500); await shot('home'); ok('folder zones', (await p.locator('.zone').count()) === 4); ok('no errors', !errs.length, errs.join());
 } catch (e) { ok('finished', false, e.stack); console.log(await p.evaluate(() => JSON.stringify({ vis: document.visibilityState, focus: document.hasFocus(), size: [innerWidth, innerHeight], text: document.body.innerText.slice(0, 900), view: document.querySelector('.rd-view')?.innerHTML.slice(0, 700) })).catch(String)); await shot('stuck'); }
 await br.close().catch(() => {}); app.kill(); console.log(bad ? `${bad} FAILED` : 'ALL PASSED'); process.exit(bad ? 1 : 0);

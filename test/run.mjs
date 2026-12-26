@@ -1,0 +1,13 @@
+// The installed app, used without a window (HuntPDF --run=tool files…), the way macOS Shortcuts, Siri and scripts call it. APP = path to the program.
+import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { PDFDocument } from 'pdf-lib';
+const D = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'run pdf ')); fs.cpSync('test/data', D, { recursive: true }); let bad = 0; const F = (n) => path.join(D, n), env = { ...process.env, HUNTPDF_TEST_PROFILE: path.join(D, 'profile') };
+const ok = (n, c, x = '') => { console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x).slice(0, 500)); if (!c) bad++; }, pages = async (f) => (await PDFDocument.load(fs.readFileSync(f))).getPageCount();
+const read = (r) => { const l = (r.stdout || '').split('\n').find((x) => x.startsWith('{')); return { code: r.status, ...(l ? JSON.parse(l) : { raw: r.stdout, err: (r.stderr || '').slice(-300) }) }; }, run = (...a) => read(spawnSync(process.env.APP, [...(process.platform === 'linux' ? ['--no-sandbox'] : []), ...a], { encoding: 'utf8', env, timeout: 180000 }));
+const dir = (n, l) => { fs.mkdirSync(F(n)); for (const f of l) fs.copyFileSync(F(f), path.join(F(n), f)); return F(n); };
+let t = Date.now(), r = run('--run=merge', F('a.pdf'), F('b.pdf')); ok(`merge, ${Date.now() - t} ms`, r.code === 0 && await pages(r.files[0]) === 8, r); r = run('--run=compress', F('photos.pdf')); ok('compress', r.code === 0 && fs.statSync(r.files[0]).size < fs.statSync(F('photos.pdf')).size, r);
+r = run('--run=pdfToText', dir('folder', ['a.pdf', 'b.pdf'])); ok('a whole folder', r.code === 0 && r.files.length === 2 && /page 1/.test(fs.readFileSync(r.files[0], 'utf8')), r); r = run('--run=merge', F('a.pdf')); ok('explains what is missing', r.code === 1 && !!r.error, r); r = run('--run=nothing', F('a.pdf')); ok('unknown tool', r.code === 1 && /Unknown/.test(r.error), r);
+if (process.platform === 'darwin') { // Shortcuts' "Run Shell Script" and AppleScript start programs the same way
+  const q = (s) => `'${s.replaceAll("'", "'\\''")}'`, cmd = `HUNTPDF_TEST_PROFILE=${q(env.HUNTPDF_TEST_PROFILE)} ${q(process.env.APP)} --run=compress ${q(path.join(dir('siri', ['photos.pdf']), 'photos.pdf'))}`;
+  r = read(spawnSync('osascript', ['-e', 'on run a', '-e', 'do shell script (item 1 of a)', '-e', 'end run', cmd], { encoding: 'utf8', timeout: 180000 })); ok('from macOS automation', r.code === 0 && r.files?.length === 1 && fs.existsSync(r.files[0]), r);
+}
+console.log(bad ? `${bad} FAILED` : 'ALL PASSED'); process.exit(bad ? 1 : 0);
