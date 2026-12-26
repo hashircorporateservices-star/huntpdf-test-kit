@@ -1,0 +1,5 @@
+{"version":"1.7.0","files":[
+{"name":"HuntPDF-1.7.0-Windows-x64.exe","size":153726163,"sha256":"6eb64e99fb15ce7d6913c34008486669c41ac484188f6fcbaa43c25be41298bc","parts":4}
+,{"name":"HuntPDF-1.7.0-Windows-arm64.exe","size":148468384,"sha256":"7e5e73caf6687b8ade6253ec8cd63b52e7d10c9fac1176fba61ea1cd13a7127e","parts":4}
+,{"name":"HuntPDF-1.7.0-Linux-x64.deb","size":152303984,"sha256":"0ba0a743df1d66b1835e5ed7ccee0eb09e094fb88e8ce3cb84055ad086fa9e1b","parts":4}
+]}
