@@ -1,0 +1,34 @@
+# Takes the picture of the installing window, then cuts the installers of a run whose other tests all passed
+name: Picture and files
+on: { push: { branches: [picture] } }
+permissions: { contents: read, actions: read }
+jobs:
+  picture:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: q, path: dist, run-id: '51993279254', github-token: '${{ github.token }}' }
+      - run: powershell -ExecutionPolicy Bypass -File test/windows-picture.ps1
+  files:
+    needs: picture
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: read }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: q, path: in, run-id: '51993279254', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: in, run-id: '51993279254', github-token: '${{ github.token }}' }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e; mkdir out; cd in; ls -l; V=$(ls HuntPDF-*-Windows-x64.exe | sed -E 's/HuntPDF-(.*)-Windows.*/\1/')
+          echo '{"version":"'$V'","files":[' > ../out/manifest.json; S=
+          add(){ split -b 45m -d "$1" "../out/$2.part"; echo "$S{\"name\":\"$2\",\"size\":$(stat -c%s "$1"),\"sha256\":\"$(sha256sum "$1" | cut -d' ' -f1)\",\"parts\":$(ls ../out/$2.part* | wc -l)}" >> ../out/manifest.json; S=,; }
+          add HuntPDF-$V-Windows-x64.exe HuntPDF-$V-Windows-x64.exe
+          add HuntPDF-$V-Windows-arm64.exe HuntPDF-$V-Windows-arm64.exe
+          add HuntPDF-$V-Linux-amd64.deb HuntPDF-$V-Linux-x64.deb
+          echo ']}' >> ../out/manifest.json; cd ../out; python3 -m json.tool manifest.json
+          git init -q -b installers; git config user.name HuntPDF; git config user.email get@huntpdf.com; git config core.compression 0
+          git add -A; git commit -qm "HuntPDF Desktop $V installers, not signed yet"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" installers
