@@ -1,6 +1,6 @@
 # Takes the picture of the installing window, then cuts the installers of a run whose other tests all passed
 name: Picture and files
-on: { push: { branches: [picture] } }
+on: { push: { branches: [picture] }, workflow_dispatch: {} }
 permissions: { contents: read, actions: read }
 jobs:
   picture:
