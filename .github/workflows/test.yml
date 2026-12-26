@@ -36,6 +36,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: q, path: dist }
       - run: powershell -ExecutionPolicy Bypass -File test/windows-oneclick.ps1
+  # What a customer sees while installing
+  picture:
+    needs: windows
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: q, path: dist }
+      - run: powershell -ExecutionPolicy Bypass -File test/windows-picture.ps1
   mac:
     strategy: { fail-fast: false, matrix: { include: [{ os: macos-15, arch: arm64, dir: mac-arm64 }, { os: macos-15-intel, arch: x64, dir: mac }] } }
     runs-on: ${{ matrix.os }}
@@ -80,9 +91,9 @@ jobs:
         with: { name: 'plan-${{ matrix.os }}', path: shots, retention-days: 5 }
   # After every test has passed: the installers, cut into parts, on their own branch. Nothing is published to customers from here.
   files:
-    needs: [windows, windows-arm, mac, linux, plan]
+    needs: [windows, windows-arm, picture, mac, linux, plan]
     # Only Windows and Linux files are made here. The Mac tests must not fail, but "no free Mac at GitHub" (cancelled) does not hold them up.
-    if: ${{ always() && contains(github.event.head_commit.message, '[files]') && needs.windows.result == 'success' && needs.windows-arm.result == 'success' && needs.linux.result == 'success' && needs.mac.result != 'failure' && needs.plan.result != 'failure' }}
+    if: ${{ always() && contains(github.event.head_commit.message, '[files]') && needs.windows.result == 'success' && needs.windows-arm.result == 'success' && needs.linux.result == 'success' && needs.picture.result == 'success' && needs.mac.result != 'failure' && needs.plan.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
