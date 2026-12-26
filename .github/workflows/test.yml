@@ -61,3 +61,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: 'dist/HuntPDF-*.deb', retention-days: 5, compression-level: 0 }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ./dist/HuntPDF-*.deb xvfb && APP=/opt/HuntPDF/huntpdf-desktop xvfb-run -a node test/smoke.mjs
+  # Free, Pro and Stop on real Windows and Mac computers
+  plan:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, windows-11-arm, macos-15, macos-15-intel, ubuntu-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb && xvfb-run -a node test/plan.mjs
+      - if: runner.os != 'Linux'
+        run: node test/plan.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'plan-${{ matrix.os }}', path: shots, retention-days: 5 }
+  # After every test has passed: the installers, cut into parts, on their own branch. Nothing is published to customers from here.
+  files:
+    needs: [windows, windows-arm, mac, linux, plan]
+    if: ${{ success() && contains(github.event.head_commit.message, '[files]') }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: q, path: in }
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: in }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e; mkdir out; cd in; ls -l; V=$(ls HuntPDF-*-Windows-x64.exe | sed -E 's/HuntPDF-(.*)-Windows.*/\1/')
+          echo '{"version":"'$V'","files":[' > ../out/manifest.json; S=
+          add(){ split -b 45m -d "$1" "../out/$2.part"; echo "$S{\"name\":\"$2\",\"size\":$(stat -c%s "$1"),\"sha256\":\"$(sha256sum "$1" | cut -d' ' -f1)\",\"parts\":$(ls ../out/$2.part* | wc -l)}" >> ../out/manifest.json; S=,; }
+          add HuntPDF-$V-Windows-x64.exe HuntPDF-$V-Windows-x64.exe
+          add HuntPDF-$V-Windows-arm64.exe HuntPDF-$V-Windows-arm64.exe
+          add HuntPDF-$V-Linux-amd64.deb HuntPDF-$V-Linux-x64.deb
+          echo ']}' >> ../out/manifest.json; cd ../out; python3 -m json.tool manifest.json
+          git init -q -b installers; git config user.name HuntPDF; git config user.email get@huntpdf.com; git config core.compression 0
+          git add -A; git commit -qm "HuntPDF Desktop $V installers, not signed yet"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" installers
