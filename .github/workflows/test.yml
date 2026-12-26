@@ -81,7 +81,8 @@ jobs:
   # After every test has passed: the installers, cut into parts, on their own branch. Nothing is published to customers from here.
   files:
     needs: [windows, windows-arm, mac, linux, plan]
-    if: ${{ success() && contains(github.event.head_commit.message, '[files]') }}
+    # Only Windows and Linux files are made here. The Mac tests must not fail, but "no free Mac at GitHub" (cancelled) does not hold them up.
+    if: ${{ always() && contains(github.event.head_commit.message, '[files]') && needs.windows.result == 'success' && needs.windows-arm.result == 'success' && needs.linux.result == 'success' && needs.mac.result != 'failure' && needs.plan.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
