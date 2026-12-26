@@ -1,0 +1,5 @@
+{"version":"1.8.0","files":[
+{"name":"HuntPDF-1.8.0-Windows-x64.exe","size":124713183,"sha256":"a3ecdfafd8eadfe48c85b3b1297e6ce29c391792a55027118e0bce89a0fee41c","parts":3}
+,{"name":"HuntPDF-1.8.0-Windows-arm64.exe","size":119458847,"sha256":"7a5351f8abae511c1d76cdc7b9a4faba718dd70067d9020716441a17c86eb765","parts":3}
+,{"name":"HuntPDF-1.8.0-Linux-x64.deb","size":120642708,"sha256":"2233d055c31751ac9cb9d1d581e2b73353ac80803cb7c47bf153ee21843fb59a","parts":3}
+]}
